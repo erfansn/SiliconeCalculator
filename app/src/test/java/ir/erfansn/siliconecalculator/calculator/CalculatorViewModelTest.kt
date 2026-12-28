@@ -241,21 +241,56 @@ class CalculatorViewModelTest {
     }
 
     @Test
-    fun `Doesn't change expression after evaluation`() = runTest {
+    fun `Doesn't change expression after evaluation when NumSign or Percent is pressed`() = runTest {
         viewModel.uiState.test {
             viewModel.performCalculatorButton(Digit('1'))
             viewModel.performCalculatorButton(Add)
             viewModel.performCalculatorButton(Digit('2'))
             viewModel.performCalculatorButton(Equals)
 
-            viewModel.performCalculatorButton(Digit('9'))
             viewModel.performCalculatorButton(Percent)
-            viewModel.performCalculatorButton(Decimal)
             viewModel.performCalculatorButton(NumSign)
 
             val uiState = expectMostRecentItem()
             assertThat(uiState.calculation.expression).isEqualTo("1 + 2")
             assertThat(uiState.calculation.result).isEqualTo("3.0")
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `Starts a new calculation when digit or decimal is pressed after evaluation`() = runTest {
+        viewModel.uiState.test {
+            viewModel.performCalculatorButton(Digit('1'))
+            viewModel.performCalculatorButton(Add)
+            viewModel.performCalculatorButton(Digit('2'))
+            viewModel.performCalculatorButton(Equals)
+
+            viewModel.performCalculatorButton(Digit('8'))
+            viewModel.performCalculatorButton(Digit('5'))
+
+            val uiState = expectMostRecentItem()
+            assertThat(uiState.calculation.expression).isEqualTo("")
+            assertThat(uiState.calculation.result).isEqualTo("85")
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `Starts a new decimal calculation when decimal is pressed after evaluation`() = runTest {
+        viewModel.uiState.test {
+            viewModel.performCalculatorButton(Digit('1'))
+            viewModel.performCalculatorButton(Add)
+            viewModel.performCalculatorButton(Digit('2'))
+            viewModel.performCalculatorButton(Equals)
+
+            viewModel.performCalculatorButton(Decimal)
+
+            val uiState = expectMostRecentItem()
+            assertThat(uiState.calculation.expression).isEqualTo("")
+            assertThat(uiState.calculation.result).isEqualTo("0.")
 
             cancelAndIgnoreRemainingEvents()
         }

@@ -99,11 +99,16 @@ class CalculatorViewModel @Inject constructor(
 
     fun performCalculatorButton(calculatorButton: CalculatorButton): Boolean {
         if (currentCalculation.resultIsInvalid && calculatorButton != AllClear) return false
-        if (!currentCalculation.isNotEvaluated && (calculatorButton is Digit || calculatorButton in listOf(Decimal, NumSign, Percent))) return false
+        if (!currentCalculation.isNotEvaluated && calculatorButton in listOf(NumSign, Percent)) return false
 
         viewModelScope.launch(defaultDispatcher) {
-            _calculation.update {
-                calculatorButton.perform(it).also { result ->
+            _calculation.update { current ->
+                val base = if (!current.isNotEvaluated && (calculatorButton is Digit || calculatorButton == Decimal)) {
+                    Calculation()
+                } else {
+                    current
+                }
+                calculatorButton.perform(base).also { result ->
                     if (calculatorButton == Equals) saveCalculationInHistory(result)
                 }
             }
